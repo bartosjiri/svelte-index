@@ -12,10 +12,27 @@
 	let fetchedSvg = $state<string>('');
 
 	$effect(() => {
+		fetchedSvg = '';
 		if (!src) return;
+
 		fetch(src)
-			.then((res) => res.text())
+			.then((res) => {
+				if (!res.ok) {
+					console.error('Icon fetch failed:', res.status, src);
+					return;
+				}
+
+				const contentType = res.headers.get('content-type') ?? '';
+
+				if (!contentType.includes('svg')) {
+					console.error('Icon fetch failed: unexpected content type', contentType, src);
+					return;
+				}
+
+				return res.text();
+			})
 			.then((text) => {
+				if (text === undefined) return;
 				fetchedSvg = text;
 			})
 			.catch((err) => {
